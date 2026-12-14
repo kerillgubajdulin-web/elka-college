@@ -44,8 +44,6 @@
       <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
       <span class="toy-btn" data-type="emoji" data-val="⭐">⭐</span>
       <span class="toy-btn" data-type="emoji" data-val="🎁">🎁</span>
-      <!-- Чтобы добавить свою игрушку my-toy.png, уберите знаки комментария вокруг строки ниже -->
-      <!-- <span class="toy-btn" data-type="img" data-val="my-toy.png"><img src="my-toy.png" alt="Игрушка"></span> -->
     </div>
     <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
     <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
@@ -53,7 +51,6 @@
   </div>
 
   <div id="tree-container">
-    <!-- Когда загрузите свою картинку elka.png, удалите тег svg ниже и раскомментируйте строку с img -->
     <svg id="tree-visual" viewBox="0 0 400 500" xmlns="http://w3.org">
       <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
       <polygon points="200,220 40,430 360,430" fill="#14532d"/>
@@ -61,7 +58,6 @@
       <polygon points="200,45 100,190 300,190" fill="#15803d"/>
       <polygon points="200,10 209,35 235,35 214,50 222,75 200,60 178,75 186,50 165,35 191,35" fill="#fbbf24"/>
     </svg>
-    <!-- <img id="tree-visual" src="elka.png" alt="Ёлка"> -->
   </div>
 
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
@@ -82,7 +78,6 @@
       measurementId: "G-KTHXJERBN2"
     };
 
-    // ЗДЕСЬ МОЖНО МЕНЯТЬ ЗАГАДКИ
     const riddles = [
       { question: "Зимой и летом одним цветом. Что это?", answer: "ёлка" },
       { question: "Без рук, без ног, а рисовать умеет на окнах. Кто это?", answer: "мороз" },
