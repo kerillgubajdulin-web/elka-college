@@ -129,3 +129,49 @@
       <span class="toy-btn active" data-type="emoji" data-val="🔴">🔴</span>
       <span class="toy-btn" data-type="emoji" data-val="🟡">🟡</span>
       <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
+return alert("Сначала отгадай загадку сверху!");
+      }
+      const author = document.getElementById('author-input').value.trim() || "Студент";
+      const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
+      const lowerText = (author + " " + wish).toLowerCase();
+      if (badWords.some(word => lowerText.includes(word))) {
+        return alert("Пожалуйста, без нецензурных слов 🙂");
+      }
+      const rect = treeContainer.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      push(toysRef, { type: selectedType, val: selectedVal, x, y, author, wish });
+      localStorage.setItem('college_tree_decorated', 'true');
+      document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
+    });
+
+    onChildAdded(toysRef, (snapshot) => {
+      const data = snapshot.val();
+      count++;
+      document.getElementById('toy-count').textContent = count;
+      const el = document.createElement('div');
+      el.className = 'placed-toy';
+      el.style.left = data.x + '%';
+      el.style.top = data.y + '%';
+      el.textContent = data.val || data.toy;
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tooltip = document.getElementById('tooltip');
+        tooltip.innerHTML = `<span style="color:#fbbf24; font-weight:bold;">${escapeHtml(data.author)}:</span> ${escapeHtml(data.wish)}`;
+        tooltip.style.display = 'block';
+        clearTimeout(window.tooltipTimer);
+        window.tooltipTimer = setTimeout(() => tooltip.style.display = 'none', 4000);
+      });
+      treeContainer.appendChild(el);
+    });
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
