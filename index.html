@@ -139,15 +139,21 @@
         const s = document.createElement('script');
         s.src = src;
         s.onload = resolve;
-        s.onerror = reject;
+        s.onerror = () => reject(new Error('Не загрузился: ' + src));
         document.head.appendChild(s);
       });
     }
 
     (async function initFirebase() {
       try {
-        await loadScript("https://www.gstatic.com/firebasejs/compat/9.23.0/firebase-app-compat.js");
-        await loadScript("https://www.gstatic.com/firebasejs/compat/9.23.0/firebase-database-compat.js");
+        try {
+          await loadScript("https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js");
+          await loadScript("https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js");
+        } catch (e) {
+          // запасной CDN, если gstatic недоступен
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.js");
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.js");
+        }
 
         const firebaseConfig = {
           apiKey: "AIzaSyBV1afwcCAd9PbfuYdnXPIzuSpI2uc8bIs",
@@ -160,11 +166,12 @@
         };
 
         firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        const toysRef = db.ref('toys');
+        const toysRef = firebase.database().ref('toys');
 
         toysRef.on('child_added', (snapshot) => {
           window.renderToy(snapshot.val());
+        }, (err) => {
+          console.error('Ошибка чтения базы:', err);
         });
 
         const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
@@ -185,13 +192,14 @@
           const x = ((e.clientX - rect.left) / rect.width) * 100;
           const y = ((e.clientY - rect.top) / rect.height) * 100;
 
-          toysRef.push({ type: selectedType, val: selectedVal, x, y, author, wish });
+          toysRef.push({ type: selectedType, val: selectedVal, x, y, author, wish })
+            .catch(err => console.error('Ошибка записи:', err));
           localStorage.setItem('college_tree_decorated', 'true');
           document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
         });
       } catch (err) {
         console.error('Ошибка Firebase:', err);
-        document.getElementById('riddle-question').textContent = "Не удалось подключиться к базе. Проверь интернет и обнови страницу.";
+        document.getElementById('riddle-question').textContent = "Не удалось подключиться к базе: " + err.message;
       }
     })();
   </script>
