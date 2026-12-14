@@ -1,0 +1,41 @@
+});
+
+    const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
+    const treeContainer = document.getElementById('tree-container');
+
+    treeContainer.addEventListener('click', (e) => {
+      if (localStorage.getItem('college_tree_decorated') === 'true') return;
+      if (document.getElementById('control-panel').classList.contains('hidden')) {
+        return alert("Сначала отгадай загадку сверху!");
+      }
+      const author = document.getElementById('author-input').value.trim() || "Студент";
+      const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
+      const lowerText = (author + " " + wish).toLowerCase();
+      if (badWords.some(word => lowerText.includes(word))) {
+        return alert("Пожалуйста, без нецензурных слов 🙂");
+      }
+      const rect = treeContainer.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      push(toysRef, { type: selectedType, val: selectedVal, x, y, author, wish });
+      localStorage.setItem('college_tree_decorated', 'true');
+      document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
+    });
+
+    onChildAdded(toysRef, (snapshot) => {
+      const data = snapshot.val();
+      count++;
+      document.getElementById('toy-count').textContent = count;
+      const el = document.createElement('div');
+      el.className = 'placed-toy';
+      el.style.left = data.x + '%';
+      el.style.top = data.y + '%';
+
+      if (data.type === 'img') {
+        const img = document.createElement('img');
+        img.src = data.val;
+        el.appendChild(img);
+      } else {
+        el.textContent = data.val || data.toy;
+      }
