@@ -6,107 +6,22 @@
   <title>Новогодняя ёлка колледжа</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      text-align: center;
-      background: radial-gradient(circle at top, #1e293b, #0f172a);
-      color: #f8fafc;
-      margin: 0;
-      padding: 15px;
-      min-height: 100vh;
-    }
+    body { font-family: sans-serif; text-align: center; background: radial-gradient(circle at top, #1e293b, #0f172a); color: #f8fafc; margin: 0; padding: 15px; min-height: 100vh; }
     h2 { margin: 10px 0 15px; font-size: 22px; }
-    .card {
-      background: rgba(30, 41, 59, 0.95);
-      padding: 16px;
-      border-radius: 16px;
-      max-width: 400px;
-      margin: 0 auto 15px;
-      border: 1px solid #334155;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
+    .card { background: rgba(30, 41, 59, 0.95); padding: 16px; border-radius: 16px; max-width: 400px; margin: 0 auto 15px; border: 1px solid #334155; }
     .step-title { font-size: 15px; color: #fbbf24; font-weight: bold; margin: 0 0 10px; }
     .riddle-text { font-size: 16px; line-height: 1.4; margin-bottom: 12px; color: #e2e8f0; }
-    .toys {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      font-size: 28px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .toy-btn {
-      width: 48px;
-      height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      border: 2px solid transparent;
-      background: #334155;
-      cursor: pointer;
-      user-select: none;
-    }
+    .toys { display: flex; justify-content: center; gap: 8px; font-size: 28px; margin-bottom: 12px; flex-wrap: wrap; }
+    .toy-btn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid transparent; background: #334155; cursor: pointer; user-select: none; }
     .toy-btn img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
     .toy-btn.active { border-color: #fbbf24; background: #475569; }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      margin: 6px 0;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: white;
-      font-size: 15px;
-    }
-    input:focus { outline: none; border-color: #fbbf24; }
-    button.main-btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 8px;
-      border-radius: 8px;
-      border: none;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: bold;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    #tree-container {
-      position: relative;
-      max-width: 380px;
-      margin: 0 auto;
-      cursor: crosshair;
-      user-select: none;
-    }
-    #tree-visual {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 12px;
-    }
-    .placed-toy {
-      position: absolute;
-      font-size: 28px;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.6));
-    }
+    input { width: 100%; padding: 11px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; }
+    button.main-btn { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: none; background: #22c55e; color: #052e16; font-weight: bold; font-size: 15px; cursor: pointer; }
+    #tree-container { position: relative; max-width: 380px; margin: 0 auto; cursor: crosshair; user-select: none; }
+    #tree-visual { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .placed-toy { position: absolute; font-size: 28px; transform: translate(-50%, -50%); cursor: pointer; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.6)); }
     .placed-toy img { width: 34px; height: 34px; object-fit: contain; pointer-events: none; }
-    #tooltip {
-      position: fixed;
-      bottom: 25px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.98);
-      padding: 12px 20px;
-      border-radius: 14px;
-      display: none;
-      border: 1px solid #fbbf24;
-      max-width: 90%;
-      z-index: 100;
-      font-size: 15px;
-    }
+    #tooltip { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.98); padding: 12px 20px; border-radius: 14px; display: none; border: 1px solid #fbbf24; max-width: 90%; z-index: 100; font-size: 15px; }
     .counter { font-size: 14px; color: #94a3b8; margin-top: 12px; }
     .hidden { display: none !important; }
   </style>
@@ -131,6 +46,8 @@
       <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
       <span class="toy-btn" data-type="emoji" data-val="⭐">⭐</span>
       <span class="toy-btn" data-type="emoji" data-val="🎁">🎁</span>
+      <!-- Чтобы добавить свою игрушку my-toy.png, уберите знаки комментария вокруг строки ниже -->
+      <!-- <span class="toy-btn" data-type="img" data-val="my-toy.png"><img src="my-toy.png" alt="Игрушка"></span> -->
     </div>
     <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
     <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
@@ -138,6 +55,7 @@
   </div>
 
   <div id="tree-container">
+    <!-- Когда загрузите свою картинку elka.png, удалите тег svg ниже и раскомментируйте строку с img -->
     <svg id="tree-visual" viewBox="0 0 400 500" xmlns="http://w3.org">
       <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
       <polygon points="200,220 40,430 360,430" fill="#14532d"/>
@@ -145,6 +63,7 @@
       <polygon points="200,45 100,190 300,190" fill="#15803d"/>
       <polygon points="200,10 209,35 235,35 214,50 222,75 200,60 178,75 186,50 165,35 191,35" fill="#fbbf24"/>
     </svg>
+    <!-- <img id="tree-visual" src="elka.png" alt="Ёлка"> -->
   </div>
 
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
@@ -165,6 +84,7 @@
       measurementId: "G-KTHXJERBN2"
     };
 
+    // ЗДЕСЬ МОЖНО МЕНЯТЬ ЗАГАДКИ
     const riddles = [
       { question: "Зимой и летом одним цветом. Что это?", answer: "ёлка" },
       { question: "Без рук, без ног, а рисовать умеет на окнах. Кто это?", answer: "мороз" },
@@ -175,10 +95,7 @@
     const db = getDatabase(app);
     const toysRef = ref(db, 'toys');
 
-    let selectedType = "emoji";
-    let selectedVal = "🔴";
-    let count = 0;
-
+    let selectedType = "emoji", selectedVal = "🔴", count = 0;
     const currentRiddle = riddles[Math.floor(Math.random() * riddles.length)];
     document.getElementById('riddle-question').textContent = currentRiddle.question;
 
@@ -194,17 +111,14 @@
       if (userAns === rightAns) {
         document.getElementById('riddle-panel').classList.add('hidden');
         document.getElementById('control-panel').classList.remove('hidden');
-      } else {
-        document.getElementById('riddle-error').style.display = 'block';
-      }
+      } else { document.getElementById('riddle-error').style.display = 'block'; }
     });
 
     document.querySelectorAll('.toy-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelector('.toy-btn.active').classList.remove('active');
         btn.classList.add('active');
-        selectedType = btn.dataset.type;
-        selectedVal = btn.dataset.val;
+        selectedType = btn.dataset.type; selectedVal = btn.dataset.val;
       });
     });
 
@@ -213,15 +127,11 @@
 
     treeContainer.addEventListener('click', (e) => {
       if (localStorage.getItem('college_tree_decorated') === 'true') return;
-      if (document.getElementById('control-panel').classList.contains('hidden')) {
-return alert("Сначала отгадай загадку сверху!");
-      }
+      if (document.getElementById('control-panel').classList.contains('hidden')) return alert("Сначала отгадай загадку сверху!");
       const author = document.getElementById('author-input').value.trim() || "Студент";
       const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
       const lowerText = (author + " " + wish).toLowerCase();
-      if (badWords.some(word => lowerText.includes(word))) {
-        return alert("Пожалуйста, без нецензурных слов 🙂");
-      }
+      if (badWords.some(word => lowerText.includes(word))) return alert("Пожалуйста, без нецензурных слов 🙂");
       const rect = treeContainer.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 100;
       const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -233,13 +143,13 @@ return alert("Сначала отгадай загадку сверху!");
 
     onChildAdded(toysRef, (snapshot) => {
       const data = snapshot.val();
-      count++;
-      document.getElementById('toy-count').textContent = count;
+      count++; document.getElementById('toy-count').textContent = count;
       const el = document.createElement('div');
-      el.className = 'placed-toy';
-      el.style.left = data.x + '%';
-      el.style.top = data.y + '%';
-      el.textContent = data.val || data.toy;
+      el.className = 'placed-toy'; el.style.left = data.x + '%'; el.style.top = data.y + '%';
+
+      if (data.type === 'img') {
+        const img = document.createElement('img'); img.src = data.val; el.appendChild(img);
+      } else { el.textContent = data.val || data.toy; }
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -252,11 +162,7 @@ return alert("Сначала отгадай загадку сверху!");
       treeContainer.appendChild(el);
     });
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
+    function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
   </script>
 </body>
 </html>
