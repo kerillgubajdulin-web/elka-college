@@ -36,6 +36,7 @@
     <button class="main-btn" id="check-riddle-btn">Проверить ответ</button>
     <p id="riddle-error" style="color: #f87171; font-size: 13px; margin: 8px 0 0; display: none;">Неверно, попробуй ещё раз!</p>
   </div>
+
   <div class="card hidden" id="control-panel">
     <p class="step-title">🎉 Верно! Выбери игрушку:</p>
     <div class="toys">
@@ -51,7 +52,7 @@
   </div>
 
   <div id="tree-container">
-    <svg id="tree-visual" viewBox="0 0 400 500" xmlns="http://w3.org">
+    <svg id="tree-visual" viewBox="0 0 400 500">
       <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
       <polygon points="200,220 40,430 360,430" fill="#14532d"/>
       <polygon points="200,130 70,310 330,310" fill="#166534"/>
@@ -63,30 +64,12 @@
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
   <div id="tooltip"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getDatabase, ref, push, onChildAdded } from "https://gstatic.com";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBV1afwcCAd9PbfuYdnXPIzuSpI2uc8bIs",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebaseio.com",
-      projectId: "merry-christmas-valeev",
-      storageBucket: "merry-christmas-valeev.firebasestorage.app",
-      messagingSenderId: "947134650584",
-      appId: "1:947134650584:web:2235ad26275ad139141fad",
-      measurementId: "G-KTHXJERBN2"
-    };
-
+  <script>
     const riddles = [
       { question: "Зимой и летом одним цветом. Что это?", answer: "ёлка" },
       { question: "Без рук, без ног, а рисовать умеет на окнах. Кто это?", answer: "мороз" },
       { question: "Какой праздник студенты любят больше всего?", answer: "новый год" }
     ];
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const toysRef = ref(db, 'toys');
 
     let selectedType = "emoji", selectedVal = "🔴", count = 0;
     const currentRiddle = riddles[Math.floor(Math.random() * riddles.length)];
@@ -104,45 +87,41 @@
       if (userAns === rightAns) {
         document.getElementById('riddle-panel').classList.add('hidden');
         document.getElementById('control-panel').classList.remove('hidden');
-      } else { document.getElementById('riddle-error').style.display = 'block'; }
+      } else {
+        document.getElementById('riddle-error').style.display = 'block';
+      }
     });
 
     document.querySelectorAll('.toy-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelector('.toy-btn.active').classList.remove('active');
         btn.classList.add('active');
-        selectedType = btn.dataset.type; selectedVal = btn.dataset.val;
+        selectedType = btn.dataset.type;
+        selectedVal = btn.dataset.val;
       });
     });
 
-    const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
-    const treeContainer = document.getElementById('tree-container');
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
 
-    treeContainer.addEventListener('click', (e) => {
-      if (localStorage.getItem('college_tree_decorated') === 'true') return;
-      if (document.getElementById('control-panel').classList.contains('hidden')) return alert("Сначала отгадай загадку сверху!");
-      const author = document.getElementById('author-input').value.trim() || "Студент";
-      const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
-      const lowerText = (author + " " + wish).toLowerCase();
-      if (badWords.some(word => lowerText.includes(word))) return alert("Пожалуйста, без нецензурных слов 🙂");
-      const rect = treeContainer.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-
-      push(toysRef, { type: selectedType, val: selectedVal, x, y, author, wish });
-      localStorage.setItem('college_tree_decorated', 'true');
-      document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
-    });
-
-    onChildAdded(toysRef, (snapshot) => {
-      const data = snapshot.val();
-      count++; document.getElementById('toy-count').textContent = count;
+    window.renderToy = function(data) {
+      count++;
+      document.getElementById('toy-count').textContent = count;
       const el = document.createElement('div');
-      el.className = 'placed-toy'; el.style.left = data.x + '%'; el.style.top = data.y + '%';
+      el.className = 'placed-toy';
+      el.style.left = data.x + '%';
+      el.style.top = data.y + '%';
 
       if (data.type === 'img') {
-        const img = document.createElement('img'); img.src = data.val; el.appendChild(img);
-      } else { el.textContent = data.val || data.toy; }
+        const img = document.createElement('img');
+        img.src = data.val;
+        el.appendChild(img);
+      } else {
+        el.textContent = data.val || data.toy;
+      }
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -152,12 +131,69 @@
         clearTimeout(window.tooltipTimer);
         window.tooltipTimer = setTimeout(() => tooltip.style.display = 'none', 4000);
       });
-      treeContainer.appendChild(el);
-    });
+      document.getElementById('tree-container').appendChild(el);
+    };
 
-    function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    (async function initFirebase() {
+      try {
+        await loadScript("https://www.gstatic.com/firebasejs/compat/9.23.0/firebase-app-compat.js");
+        await loadScript("https://www.gstatic.com/firebasejs/compat/9.23.0/firebase-database-compat.js");
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBV1afwcCAd9PbfuYdnXPIzuSpI2uc8bIs",
+          authDomain: "merry-christmas-valeev.firebaseapp.com",
+          databaseURL: "https://merry-christmas-valeev-default-rtdb.firebaseio.com",
+          projectId: "merry-christmas-valeev",
+          storageBucket: "merry-christmas-valeev.firebasestorage.app",
+          messagingSenderId: "947134650584",
+          appId: "1:947134650584:web:2235ad26275ad139141fad"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const toysRef = db.ref('toys');
+
+        toysRef.on('child_added', (snapshot) => {
+          window.renderToy(snapshot.val());
+        });
+
+        const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
+        const treeContainer = document.getElementById('tree-container');
+
+        treeContainer.addEventListener('click', (e) => {
+          if (localStorage.getItem('college_tree_decorated') === 'true') return;
+          if (document.getElementById('control-panel').classList.contains('hidden')) {
+            return alert("Сначала отгадай загадку сверху!");
+          }
+          const author = document.getElementById('author-input').value.trim() || "Студент";
+          const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
+          const lowerText = (author + " " + wish).toLowerCase();
+          if (badWords.some(word => lowerText.includes(word))) {
+            return alert("Пожалуйста, без нецензурных слов 🙂");
+          }
+          const rect = treeContainer.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+          toysRef.push({ type: selectedType, val: selectedVal, x, y, author, wish });
+          localStorage.setItem('college_tree_decorated', 'true');
+          document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
+        });
+      } catch (err) {
+        console.error('Ошибка Firebase:', err);
+        document.getElementById('riddle-question').textContent = "Не удалось подключиться к базе. Проверь интернет и обнови страницу.";
+      }
+    })();
   </script>
 </body>
 </html>
-
-
