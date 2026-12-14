@@ -6,12 +6,12 @@
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
-  let flakes = ;
+  let flakes = [];
   const COUNT = 120; // количество снежинок
 
   // 2. Инициализация снежинок
   function initFlakes() {
-    flakes = ;
+    flakes = [];
     for (let i = 0; i < COUNT; i++) {
       flakes.push({
         x: Math.random() * canvas.width,
