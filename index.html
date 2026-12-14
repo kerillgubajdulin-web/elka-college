@@ -1,177 +1,37 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Новогодняя ёлка колледжа</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      text-align: center;
-      background: radial-gradient(circle at top, #1e293b, #0f172a);
-      color: #f8fafc;
-      margin: 0;
-      padding: 15px;
-      min-height: 100vh;
+document.getElementById('control-panel').innerHTML = "<p style='margin:0;'>✨ Твоя игрушка уже на ёлке! Нажимай на шары, чтобы читать поздравления.</p>";
     }
-    h2 { margin: 10px 0 15px; font-size: 24px; }
-    .controls {
-      background: rgba(30, 41, 59, 0.9);
-      padding: 15px;
-      border-radius: 16px;
-      max-width: 400px;
-      margin: 0 auto 15px;
-      border: 1px solid #334155;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    }
-    .step-title { font-size: 14px; color: #cbd5e1; margin: 0 0 8px; }
-    .toys {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      font-size: 28px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .toy-btn {
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      background: #334155;
-      cursor: pointer;
-      transition: transform 0.1s, border-color 0.2s;
-      user-select: none;
-    }
-    .toy-btn:active { transform: scale(0.92); }
-    .toy-btn.active { border-color: #fbbf24; background: #475569; }
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      margin: 5px 0;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: white;
-      font-size: 14px;
-    }
-    input:focus { outline: none; border-color: #fbbf24; }
-    #tree-container {
-      position: relative;
-      max-width: 380px;
-      margin: 0 auto;
-      cursor: crosshair;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    svg#tree-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6));
-    }
-    .placed-toy {
-      position: absolute;
-      font-size: 28px;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes popIn {
-      from { transform: translate(-50%, -50%) scale(0); }
-      to { transform: translate(-50%, -50%) scale(1); }
-    }
-    #tooltip {
-      position: fixed;
-      bottom: 25px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
-      padding: 12px 20px;
-      border-radius: 14px;
-      display: none;
-      border: 1px solid #fbbf24;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      max-width: 90%;
-      z-index: 100;
-      font-size: 15px;
-    }
-    .counter { font-size: 13px; color: #94a3b8; margin-top: 10px; }
-  </style>
-</head>
-<body>
 
-  <h2>🎄 Наряди ёлку колледжа!</h2>
+    // Проверка ответа на загадку
+    document.getElementById('check-riddle-btn').addEventListener('click', () => {
+      const userAns = document.getElementById('riddle-answer').value.trim().toLowerCase().replace('е', 'ё');
+      const rightAns = currentRiddle.answer.toLowerCase().replace('е', 'ё');
 
-  <div class="controls" id="control-panel">
-    <p class="step-title">1. Выбери игрушку и напиши пожелание:</p>
-    <div class="toys">
-      <span class="toy-btn active" data-toy="🔴">🔴</span>
-      <span class="toy-btn" data-toy="🟡">🟡</span>
-      <span class="toy-btn" data-toy="🔵">🔵</span>
-      <span class="toy-btn" data-toy="⭐">⭐</span>
-      <span class="toy-btn" data-toy="🎁">🎁</span>
-      <span class="toy-btn" data-toy="❄️">❄️</span>
-    </div>
-    <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
-    <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
-    <p class="step-title" style="margin-top: 10px; color: #fbbf24;">2. Нажми на любую ветку ёлки, чтобы повесить!</p>
-  </div>
+      if (userAns === rightAns) {
+        document.getElementById('riddle-panel').classList.add('hidden');
+        document.getElementById('control-panel').classList.remove('hidden');
+      } else {
+        document.getElementById('riddle-error').style.display = 'block';
+      }
+    });
 
-  <div id="tree-container">
-    <svg id="tree-svg" viewBox="0 0 400 500" xmlns="http://w3.org">
-      <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
-      <polygon points="200,220 40,430 360,430" fill="#14532d"/>
-      <polygon points="200,130 70,310 330,310" fill="#166534"/>
-      <polygon points="200,45 100,190 300,190" fill="#15803d"/>
-      <polygon points="200,10 209,35 235,35 214,50 222,75 200,60 178,75 186,50 165,35 191,35" fill="#fbbf24"/>
-    </svg>
-  </div>
-
-  <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
-  <div id="tooltip"></div>
-
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getDatabase, ref, push, onChildAdded } from "https://gstatic.com";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBV1afwcCAd9PbfuYdnXPIzuSpI2uc8bIs",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebaseio.com",
-      projectId: "merry-christmas-valeev",
-      storageBucket: "merry-christmas-valeev.firebasestorage.app",
-      messagingSenderId: "947134650584",
-      appId: "1:947134650584:web:2235ad26275ad139141fad",
-      measurementId: "G-KTHXJERBN2"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const toysRef = ref(db, 'toys');
-
-    let selectedToy = "🔴";
-    let count = 0;
-
-    const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
-
+    // Выбор игрушки
     document.querySelectorAll('.toy-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelector('.toy-btn.active').classList.remove('active');
         btn.classList.add('active');
-        selectedToy = btn.dataset.toy;
+        selectedType = btn.dataset.type;
+        selectedVal = btn.dataset.val;
       });
     });
 
-    if (localStorage.getItem('college_tree_decorated') === 'true') {
-      document.getElementById('control-panel').innerHTML = "<p style='margin:0;'>✨ Твоя игрушка уже на ёлке! Нажимай на шары, чтобы читать поздравления других студентов.</p>";
-    }
+    const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
 
+    // Клик по ёлке
     const treeContainer = document.getElementById('tree-container');
     treeContainer.addEventListener('click', (e) => {
-      if (localStorage.getItem('college_tree_decorated') === 'true') {
-        return;
+      if (localStorage.getItem('college_tree_decorated') === 'true') return;
+      if (document.getElementById('control-panel').classList.contains('hidden')) {
+        return alert("Сначала отгадай загадку сверху!");
       }
 
       const author = document.getElementById('author-input').value.trim() || "Студент";
@@ -181,49 +41,3 @@
       if (badWords.some(word => lowerText.includes(word))) {
         return alert("Пожалуйста, напишите поздравление без нецензурных слов 🙂");
       }
-
-      const rect = treeContainer.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-
-      if (y < 10 || y > 86 || x < 12 || x > 88) {
-        return alert("Нажмите прямо на зелёные ветки ёлки!");
-      }
-
-      push(toysRef, { toy: selectedToy, x, y, author, wish });
-
-      localStorage.setItem('college_tree_decorated', 'true');
-      document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
-    });
-
-    onChildAdded(toysRef, (snapshot) => {
-      const data = snapshot.val();
-      count++;
-      document.getElementById('toy-count').textContent = count;
-
-      const el = document.createElement('div');
-      el.className = 'placed-toy';
-      el.textContent = data.toy;
-      el.style.left = data.x + '%';
-      el.style.top = data.y + '%';
-
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const tooltip = document.getElementById('tooltip');
-        tooltip.innerHTML = `<span style="color:#fbbf24; font-weight:bold;">${escapeHtml(data.author)}:</span> ${escapeHtml(data.wish)}`;
-        tooltip.style.display = 'block';
-        clearTimeout(window.tooltipTimer);
-        window.tooltipTimer = setTimeout(() => tooltip.style.display = 'none', 4000);
-      });
-
-      treeContainer.appendChild(el);
-    });
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-  </script>
-</body>
-</html>
