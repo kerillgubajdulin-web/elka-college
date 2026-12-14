@@ -11,8 +11,8 @@
     .card { background: rgba(30, 41, 59, 0.95); padding: 16px; border-radius: 16px; max-width: 400px; margin: 0 auto 15px; border: 1px solid #334155; }
     .step-title { font-size: 15px; color: #fbbf24; font-weight: bold; margin: 0 0 10px; }
     .riddle-text { font-size: 16px; line-height: 1.4; margin-bottom: 12px; color: #e2e8f0; }
-    .toys { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .toy-btn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 28px; border-radius: 12px; border: 2px solid transparent; background: #334155; cursor: pointer; user-select: none; }
+    .toys { display: flex; justify-content: center; gap: 8px; font-size: 28px; margin-bottom: 12px; flex-wrap: wrap; }
+    .toy-btn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid transparent; background: #334155; cursor: pointer; user-select: none; }
     .toy-btn img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
     .toy-btn.active { border-color: #fbbf24; background: #475569; }
     input { width: 100%; padding: 11px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; }
@@ -39,14 +39,18 @@
 
   <div class="card hidden" id="control-panel">
     <p class="step-title">🎉 Верно! Выбери игрушку:</p>
-    <div class="toys" id="toys-list"></div>
+    <div class="toys">
+      <span class="toy-btn active" data-type="emoji" data-val="🔴">🔴</span>
+      <span class="toy-btn" data-type="emoji" data-val="🟡">🟡</span>
+      <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
+      <span class="toy-btn" data-type="emoji" data-val="⭐">⭐</span>
+      <span class="toy-btn" data-type="emoji" data-val="🎁">🎁</span>
+    </div>
     <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
     <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
     <p style="font-size: 13px; color: #38bdf8; margin: 8px 0 0;">👇 Нажми на любую ветку ёлки, чтобы повесить!</p>
   </div>
 
-  <!-- Ёлка. Чтобы поставить свою картинку, замени весь <svg>...</svg> на:
-       <img id="tree-visual" src="tree.png" alt="Ёлка">  -->
   <div id="tree-container">
     <svg id="tree-visual" viewBox="0 0 400 500">
       <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
@@ -61,65 +65,15 @@
   <div id="tooltip"></div>
 
   <script>
-    /* ============================================
-       НАСТРОЙКИ — МЕНЯЙ ВСЁ ЗДЕСЬ
-       ============================================ */
-
-    // Загадки. В answer можно написать ОДИН вариант ответа (строку)
-    // или НЕСКОЛЬКО вариантов (массив в квадратных скобках через запятую).
-    const RIDDLES = [
-      { question: "Зимой и летом одним цветом. Что это?", answer: ["ёлка", "ель", "сосна"] },
-      { question: "Без рук, без ног, а рисовать умеет на окнах. Кто это?", answer: ["мороз", "дед мороз", "мороз(redный нос)"] },
-      { question: "Какой праздник студенты любят больше всего?", answer: ["новый год"] },
-      { question: "Что за звезда на ёлке сверкает, всех гостей приветствовать желает?", answer: ["звезда"] },
-      { question: "Кругом вода, а с питьём беда. Что это?", answer: ["море", "океан"] },
-      { question: "Пришла зима — веселиться пора. Под каким деревом лежат подарки?", answer: ["ёлка", "под ёлкой", "ель"] }
+    const riddles = [
+      { question: "Зимой и летом одним цветом. Что это?", answer: "ёлка" },
+      { question: "Без рук, без ног, а рисовать умеет на окнах. Кто это?", answer: "мороз" },
+      { question: "Какой праздник студенты любят больше всего?", answer: "новый год" }
     ];
 
-    // Игрушки. type: "emoji" — эмодзи, type: "img" — своя картинка (путь к файлу).
-    // Свои картинки положи в папку images рядом с index.html.
-    const TOYS = [
-      { type: "emoji", val: "🔴" },
-      { type: "emoji", val: "🟡" },
-      { type: "emoji", val: "🔵" },
-      { type: "emoji", val: "⭐" },
-      { type: "emoji", val: "🎁" }
-      // Пример своей картинки (раскомментируй и положи файл в images/):
-      // { type: "img", val: "images/shar.png" }
-    ];
-
-    /* ============================================
-       ДАЛЬШЕ КОД — НЕ ТРОГАЙ (или осторожно 🙂)
-       ============================================ */
-
-    // --- Случайная загадка, не повторяющая предыдущую ---
-    let lastIdx = Number(sessionStorage.getItem('last_riddle') ?? -1);
-    let riddleIdx;
-    do {
-      riddleIdx = Math.floor(Math.random() * RIDDLES.length);
-    } while (RIDDLES.length > 1 && riddleIdx === lastIdx);
-    sessionStorage.setItem('last_riddle', riddleIdx);
-
-    const currentRiddle = RIDDLES[riddleIdx];
+    let selectedType = "emoji", selectedVal = "🔴", count = 0;
+    const currentRiddle = riddles[Math.floor(Math.random() * riddles.length)];
     document.getElementById('riddle-question').textContent = currentRiddle.question;
-
-    // --- Кнопки игрушек создаются из настроек TOYS ---
-    let selectedType = TOYS[0].type, selectedVal = TOYS[0].val;
-    const toysList = document.getElementById('toys-list');
-    TOYS.forEach((toy, i) => {
-      const btn = document.createElement('span');
-      btn.className = 'toy-btn' + (i === 0 ? ' active' : '');
-      btn.dataset.type = toy.type;
-      btn.dataset.val = toy.val;
-      if (toy.type === 'img') {
-        const img = document.createElement('img');
-        img.src = toy.val;
-        btn.appendChild(img);
-      } else {
-        btn.textContent = toy.val;
-      }
-      toysList.appendChild(btn);
-    });
 
     if (localStorage.getItem('college_tree_decorated') === 'true') {
       document.getElementById('riddle-panel').classList.add('hidden');
@@ -128,13 +82,9 @@
     }
 
     document.getElementById('check-riddle-btn').addEventListener('click', () => {
-      const norm = s => s.toLowerCase().trim().replaceAll('е', 'ё');
-      const userAns = norm(document.getElementById('riddle-answer').value);
-      const rightAnswers = Array.isArray(currentRiddle.answer)
-        ? currentRiddle.answer.map(norm)
-        : [norm(currentRiddle.answer)];
-
-      if (rightAnswers.includes(userAns)) {
+      const userAns = document.getElementById('riddle-answer').value.trim().toLowerCase().replaceAll('е', 'ё');
+      const rightAns = currentRiddle.answer.toLowerCase().replaceAll('е', 'ё');
+      if (userAns === rightAns) {
         document.getElementById('riddle-panel').classList.add('hidden');
         document.getElementById('control-panel').classList.remove('hidden');
       } else {
@@ -142,13 +92,13 @@
       }
     });
 
-    toysList.addEventListener('click', (e) => {
-      const btn = e.target.closest('.toy-btn');
-      if (!btn) return;
-      toysList.querySelector('.active').classList.remove('active');
-      btn.classList.add('active');
-      selectedType = btn.dataset.type;
-      selectedVal = btn.dataset.val;
+    document.querySelectorAll('.toy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelector('.toy-btn.active').classList.remove('active');
+        btn.classList.add('active');
+        selectedType = btn.dataset.type;
+        selectedVal = btn.dataset.val;
+      });
     });
 
     function escapeHtml(text) {
@@ -255,3 +205,4 @@
   </script>
 </body>
 </html>
+
