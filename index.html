@@ -129,6 +129,91 @@
       <span class="toy-btn active" data-type="emoji" data-val="🔴">🔴</span>
       <span class="toy-btn" data-type="emoji" data-val="🟡">🟡</span>
       <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
+      <span class="toy-btn" data-type="emoji" data-val="⭐">⭐</span>
+      <span class="toy-btn" data-type="emoji" data-val="🎁">🎁</span>
+    </div>
+    <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
+    <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
+    <p style="font-size: 13px; color: #38bdf8; margin: 8px 0 0;">👇 Нажми на любую ветку ёлки, чтобы повесить!</p>
+  </div>
+
+  <div id="tree-container">
+    <svg id="tree-visual" viewBox="0 0 400 500" xmlns="http://w3.org">
+      <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
+      <polygon points="200,220 40,430 360,430" fill="#14532d"/>
+      <polygon points="200,130 70,310 330,310" fill="#166534"/>
+      <polygon points="200,45 100,190 300,190" fill="#15803d"/>
+      <polygon points="200,10 209,35 235,35 214,50 222,75 200,60 178,75 186,50 165,35 191,35" fill="#fbbf24"/>
+    </svg>
+  </div>
+
+  <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
+  <div id="tooltip"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getDatabase, ref, push, onChildAdded } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBV1afwcCAd9PbfuYdnXPIzuSpI2uc8bIs",
+      authDomain: "https://firebaseapp.com",
+      databaseURL: "https://firebaseio.com",
+      projectId: "merry-christmas-valeev",
+      storageBucket: "merry-christmas-valeev.firebasestorage.app",
+      messagingSenderId: "947134650584",
+      appId: "1:947134650584:web:2235ad26275ad139141fad",
+      measurementId: "G-KTHXJERBN2"
+    };
+
+    const riddles = [
+      { question: "Зимой и летом одним цветом. Что это?", answer: "ёлка" },
+      { question: "Без рук, без ног, а рисовать умеет на окнах. Кто это?", answer: "мороз" },
+      { question: "Какой праздник студенты любят больше всего?", answer: "новый год" }
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const toysRef = ref(db, 'toys');
+
+    let selectedType = "emoji";
+    let selectedVal = "🔴";
+    let count = 0;
+
+    const currentRiddle = riddles[Math.floor(Math.random() * riddles.length)];
+    document.getElementById('riddle-question').textContent = currentRiddle.question;
+
+    if (localStorage.getItem('college_tree_decorated') === 'true') {
+      document.getElementById('riddle-panel').classList.add('hidden');
+      document.getElementById('control-panel').classList.remove('hidden');
+      document.getElementById('control-panel').innerHTML = "<p style='margin:0;'>✨ Твоя игрушка уже на ёлке! Нажимай на шары, чтобы читать поздравления.</p>";
+    }
+
+    document.getElementById('check-riddle-btn').addEventListener('click', () => {
+      const userAns = document.getElementById('riddle-answer').value.trim().toLowerCase().replaceAll('е', 'ё');
+      const rightAns = currentRiddle.answer.toLowerCase().replaceAll('е', 'ё');
+      if (userAns === rightAns) {
+        document.getElementById('riddle-panel').classList.add('hidden');
+        document.getElementById('control-panel').classList.remove('hidden');
+      } else {
+        document.getElementById('riddle-error').style.display = 'block';
+      }
+    });
+
+    document.querySelectorAll('.toy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelector('.toy-btn.active').classList.remove('active');
+        btn.classList.add('active');
+        selectedType = btn.dataset.type;
+        selectedVal = btn.dataset.val;
+      });
+    });
+
+    const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
+    const treeContainer = document.getElementById('tree-container');
+
+    treeContainer.addEventListener('click', (e) => {
+      if (localStorage.getItem('college_tree_decorated') === 'true') return;
+      if (document.getElementById('control-panel').classList.contains('hidden')) {
 return alert("Сначала отгадай загадку сверху!");
       }
       const author = document.getElementById('author-input').value.trim() || "Студент";
