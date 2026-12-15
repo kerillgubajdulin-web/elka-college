@@ -232,6 +232,30 @@
           if (document.getElementById('control-panel').classList.contains('hidden')) {
             return alert("Сначала отгадай загадку сверху!");
           }
+                    // Проверяем, что клик попал именно на ёлку, а не на фон
+          const testRect = treeContainer.getBoundingClientRect();
+          const sx = ((e.clientX - testRect.left) / testRect.width) * 400;
+          const sy = ((e.clientY - testRect.top) / testRect.height) * 500;
+
+          // Классическая проверка: лежит ли точка внутри треугольника
+          const inTriangle = (px, py, ax, ay, bx, by, cx, cy) => {
+            const s1 = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+            const s2 = (cx - bx) * (py - by) - (cy - by) * (px - bx);
+            const s3 = (ax - cx) * (py - cy) - (ay - cy) * (px - cx);
+            return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+          };
+
+          // Три яруса ёлки — те же координаты, что в SVG (viewBox 400x500)
+          const onTree =
+            inTriangle(sx, sy, 200, 220, 40, 430, 360, 430) ||
+            inTriangle(sx, sy, 200, 130, 70, 310, 330, 310) ||
+            inTriangle(sx, sy, 200, 45, 100, 190, 300, 190);
+
+          if (!onTree) {
+            alert("🎄 Вешать игрушки можно только на ёлку!");
+            return;
+          }
+
           const author = document.getElementById('author-input').value.trim() || "Студент";
           const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
           const lowerText = (author + " " + wish).toLowerCase();
