@@ -94,6 +94,13 @@
       <polygon points="200,10 209,35 235,35 214,50 222,75 200,60 178,75 186,50 165,35 191,35" fill="#fbbf24"/>
     </svg>
   </div>
+    <div id="tree3d-wrap" style="position:relative; max-width:380px; margin:0 auto; touch-action:none;">
+    <canvas id="tree3d" style="width:100%; height:420px; display:block; border-radius:12px;"></canvas>
+    <div style="position:absolute; bottom:8px; left:0; right:0; color:#94a3b8; font-size:12px;">
+      Тяни мышкой или пальцем ←→, чтобы вращать
+    </div>
+  </div>
+
 
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
     <div id="admin-reset" style="position:fixed; top:8px; right:8px; width:26px; height:26px; z-index:99; cursor:default;" title=""></div>
@@ -307,5 +314,65 @@
   </script>
 
   <script src="snow.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+  (function () {
+    const canvas = document.getElementById('tree3d');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.2, 5);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const spot = new THREE.DirectionalLight(0xffffff, 1.5);
+    spot.position.set(2, 4, 3);
+    scene.add(spot);
+
+    const treeGroup = new THREE.Group();
+    scene.add(treeGroup);
+
+    let loaded = false;
+    const loader = new THREE.GLTFLoader();
+    loader.load('tree.glb', (gltf) => {
+      const model = gltf.scene;
+
+      // Центрируем и масштабируем модель под высоту 3 единицы
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      model.position.sub(center);
+      const scale = 3 / Math.max(size.x, size.y, size.z);
+      model.scale.setScalar(scale);
+      model.position.y = 1.5;
+
+      treeGroup.add(model);
+      loaded = true;
+    }, undefined, (err) => {
+      console.error('Не удалось загрузить модель:', err);
+      canvas.parentElement.innerHTML = '<p style="color:#f87171;">Модель не загрузилась — проверь, что файл tree.glb лежит рядом с index.html</p>';
+    });
+
+    // Вращение мышью и пальцем, только влево-вправо (по оси Y)
+    let isDown = false, lastX = 0, targetRot = 0;
+    canvas.addEventListener('pointerdown', (e) => { isDown = true; lastX = e.clientX; });
+    window.addEventListener('pointerup', () => { isDown = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDown || !loaded) return;
+      targetRot += (e.clientX - lastX) * 0.01;
+      lastX = e.clientX;
+    });
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      treeGroup.rotation.y += (targetRot - treeGroup.rotation.y) * 0.1;
+      renderer.render(scene, camera);
+    })();
+  })();
+</script>
+
 </body>
 </html>
