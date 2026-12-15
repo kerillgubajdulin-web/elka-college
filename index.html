@@ -86,6 +86,7 @@
   </div>
 
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
+    <div id="admin-reset" style="position:fixed; top:8px; right:8px; width:26px; height:26px; z-index:99; cursor:default;" title=""></div>
   <div id="tooltip"></div>
 
   <script>
@@ -221,6 +222,31 @@
           localStorage.setItem('college_tree_decorated', 'true');
           document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
         });
+                // Секретный сброс ёлки: 5 быстрых кликов по невидимой зоне в углу
+        const adminZone = document.getElementById('admin-reset');
+        let clicks = 0, resetTimer = null;
+        adminZone.addEventListener('click', () => {
+          clicks++;
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => clicks = 0, 2000);
+          if (clicks >= 5) {
+            clicks = 0;
+            const pass = prompt('Код администратора:');
+            if (pass === '2026') {           // ← поменяй пароль на свой!
+              if (confirm('Удалить ВСЕ игрушки с ёлки?')) {
+                toysRef.remove()
+                  .then(() => {
+                    localStorage.removeItem('college_tree_decorated');
+                    location.reload();
+                  })
+                  .catch(err => alert('Ошибка очистки: ' + err.message));
+              }
+            } else if (pass !== null) {
+              alert('Неверный код.');
+            }
+          }
+        });
+
       } catch (err) {
         console.error('Ошибка Firebase:', err);
         document.getElementById('riddle-question').textContent = "Не удалось подключиться к базе: " + err.message;
