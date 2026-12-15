@@ -314,11 +314,14 @@
   </script>
 
   <script src="snow.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-  (function () {
+    (function () {
+    if (!window.THREE || !THREE.GLTFLoader) return; // библиотека не загрузилась — выходим тихо
+    try {
     const canvas = document.getElementById('tree3d');
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
     camera.position.set(0, 1.2, 5);
@@ -371,8 +374,12 @@
       treeGroup.rotation.y += (targetRot - treeGroup.rotation.y) * 0.1;
       renderer.render(scene, camera);
     })();
+     } catch (err) {
+      console.error('Ошибка 3D-сцены:', err);
+    }
   })();
 </script>
+
 
 </body>
 </html>
