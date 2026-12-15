@@ -192,6 +192,21 @@
 
         firebase.initializeApp(firebaseConfig);
         const toysRef = firebase.database().ref('toys');
+                // Счётчик сбросов: у кого старый номер — тому снова можно вешать
+        const resetRef = firebase.database().ref('resetVersion');
+        resetRef.on('value', (snap) => {
+          const v = snap.val() || 0;
+          if (localStorage.getItem('college_tree_version') !== String(v)) {
+            localStorage.removeItem('college_tree_decorated');
+            localStorage.setItem('college_tree_version', String(v));
+            const panel = document.getElementById('control-panel');
+            if (panel && !panel.classList.contains('hidden') &&
+                panel.querySelector('p') && panel.querySelector('p').textContent.indexOf('уже на ёлке') !== -1) {
+              location.reload();
+            }
+          }
+        });
+
 
         toysRef.on('child_added', (snapshot) => {
           window.renderToy(snapshot.val());
@@ -234,11 +249,13 @@
             const pass = prompt('Код администратора:');
             if (pass === '2026') {           // ← поменяй пароль на свой!
               if (confirm('Удалить ВСЕ игрушки с ёлки?')) {
-                toysRef.remove()
+                              toysRef.remove()
+                  .then(() => resetRef.transaction(v => (v || 0) + 1)) // +1 к номеру поколения
                   .then(() => {
                     localStorage.removeItem('college_tree_decorated');
                     location.reload();
                   })
+
                   .catch(err => alert('Ошибка очистки: ' + err.message));
               }
             } else if (pass !== null) {
