@@ -24,30 +24,25 @@
     #tooltip { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.98); padding: 12px 20px; border-radius: 14px; display: none; border: 1px solid #fbbf24; max-width: 90%; z-index: 100; font-size: 15px; }
     .counter { font-size: 14px; color: #94a3b8; margin-top: 12px; }
     .hidden { display: none !important; }
-       .bg-image {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-image: url('background.jpg');
-  
-  /* Выбери ОДИН из этих вариантов: */
-  
-  /* Вариант А: Картинка будет видна целиком, но могут быть пустые поля сверху/снизу */
-  background-size: cover;
-
-  
-  /* ИЛИ Вариант Б: Картинка уменьшится, но заполнит весь экран без пустых полей (обрежется по краям) */
-  /* background-size: cover;  <-- оставь, если хочешь заполнить весь экран */
-  
-  background-position: center;
-  background-repeat: no-repeat;
-}
+      .bg-image {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.75)),
+        url('background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
 
 
     h2, .card, #tree-container, .counter, #tooltip { position: relative; z-index: 2; }
         /* Мобильная версия */
     @media (max-width: 768px) {
-      body { padding: 10px; background: radial-gradient(circle at top, #0f1524, #030712); }
+           body { padding: 10px; background: #0f172a; }
+            .bg-image { background-position: center top; }
       h2 { font-size: 18px; margin: 8px 0 12px; }
       .card { padding: 12px; max-width: 100%; margin: 0 auto 12px; border-radius: 12px; }
       .step-title { font-size: 14px; }
