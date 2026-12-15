@@ -33,7 +33,8 @@
   /* Выбери ОДИН из этих вариантов: */
   
   /* Вариант А: Картинка будет видна целиком, но могут быть пустые поля сверху/снизу */
-  background-size: contain; 
+  background-size: cover;
+
   
   /* ИЛИ Вариант Б: Картинка уменьшится, но заполнит весь экран без пустых полей (обрежется по краям) */
   /* background-size: cover;  <-- оставь, если хочешь заполнить весь экран */
@@ -44,6 +45,20 @@
 
 
     h2, .card, #tree-container, .counter, #tooltip { position: relative; z-index: 2; }
+        /* Мобильная версия */
+    @media (max-width: 768px) {
+      body { padding: 10px; background: radial-gradient(circle at top, #0f1524, #030712); }
+      h2 { font-size: 18px; margin: 8px 0 12px; }
+      .card { padding: 12px; max-width: 100%; margin: 0 auto 12px; border-radius: 12px; }
+      .step-title { font-size: 14px; }
+      .riddle-text { font-size: 15px; }
+      input, button.main-btn { font-size: 16px; }
+      #tree-container { max-width: 100%; padding-bottom: 5%; }
+      #tree-visual { max-height: 65vh; }
+      .placed-toy { font-size: 24px; }
+      .counter { margin-top: 8px; font-size: 13px; }
+    }
+
 
   </style>
 </head>
