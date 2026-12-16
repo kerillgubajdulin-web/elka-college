@@ -294,8 +294,8 @@
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       model.position.sub(center);
-      model.scale.setScalar(3 / Math.max(size.x, size.y, size.z));
-      model.position.y = 1.5;
+      model.scale.setScalar(5 / Math.max(size.x, size.y, size.z));
+      model.position.y = 2;
       treeGroup.add(model);
     }, undefined, (err) => {
       console.error('Не удалось загрузить модель:', err);
@@ -344,7 +344,7 @@
       });
       const sprite = new THREE.Sprite(material);
       sprite.position.set(data.pos.x, data.pos.y, data.pos.z);
-      sprite.scale.set(0.3, 0.3, 1);
+          sprite.scale.set(0.18, 0.18, 1);
       sprite.userData.data = data;
       spriteGroup.add(sprite);
     };
