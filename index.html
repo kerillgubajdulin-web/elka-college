@@ -335,13 +335,15 @@
       }
     });
 
-    function getRay(e) {
+        function getRay(e) {
       const rect = canvas.getBoundingClientRect();
       const mouse = new THREE.Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
         -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
-      return new THREE.Raycaster().setFromCamera(mouse, camera);
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(mouse, camera);
+      return raycaster;
     }
 
     function handleClick(e) {
@@ -410,12 +412,7 @@
 </script>
 
 
-    <script>
-  (function () {
-    ...твой новый скрипт со спрайтами и кликами...
-  })();
-</script>
-
+    
 </body>
 </html>
 
