@@ -49,6 +49,8 @@
     }
     .wish-item { color: #e2e8f0; font-size: 14px; margin-right: 40px; }
     .wish-item b { color: #fbbf24; }
+    #music-btn { position: fixed; bottom: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; background: rgba(30, 41, 59, 0.95); border: 1px solid #fbbf24; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 101; user-select: none; }
+    #music-btn.off { opacity: 0.45; border-color: #334155; }
 
         /* Мобильная версия */
     @media (max-width: 768px) {
@@ -107,6 +109,8 @@
 
     <div id="admin-reset" style="position:fixed; top:8px; right:8px; width:26px; height:26px; z-index:99; cursor:default;" title=""></div>
   <div id="tooltip"></div>
+  <div id="music-btn" title="Включить музыку">🎵</div>
+  <audio id="bg-music" src="music.mp3" loop></audio>
 
   <script>
     const riddles = [
@@ -438,6 +442,39 @@
   })();
 </script>
 
+<script>
+  (function () {
+    const audio = document.getElementById('bg-music');
+    const btn = document.getElementById('music-btn');
+    let started = false;
+    audio.volume = 0.4; // громкость от 0 до 1
+
+    function startMusic() {
+      if (started) return;
+      audio.play().then(() => {
+        started = true;
+        btn.classList.remove('off');
+      }).catch(() => {}); // браузер не пустил — ждём клик по кнопке
+    }
+
+    btn.addEventListener('click', () => {
+      if (!started) {
+        startMusic();
+        if (!started) return;
+      } else if (audio.paused) {
+        audio.play();
+        btn.classList.remove('off');
+      } else {
+        audio.pause();
+        btn.classList.add('off');
+      }
+    });
+
+    // Мягкий автозапуск после первого взаимодействия
+    document.addEventListener('click', startMusic, { once: true });
+    document.addEventListener('pointerdown', startMusic, { once: true });
+  })();
+</script>
 
     
 </body>
