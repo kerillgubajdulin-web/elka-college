@@ -86,21 +86,10 @@
     <p style="font-size: 13px; color: #38bdf8; margin: 8px 0 0;">👇 Нажми на любую ветку ёлки, чтобы повесить!</p>
   </div>
 
-  <div id="tree-container">
-    <svg id="tree-visual" viewBox="0 0 400 500">
-      <rect x="175" y="420" width="50" height="60" rx="5" fill="#5c3a21"/>
-      <polygon points="200,220 40,430 360,430" fill="#14532d"/>
-      <polygon points="200,130 70,310 330,310" fill="#166534"/>
-      <polygon points="200,45 100,190 300,190" fill="#15803d"/>
-      <polygon points="200,10 209,35 235,35 214,50 222,75 200,60 178,75 186,50 165,35 191,35" fill="#fbbf24"/>
-    </svg>
+    <div id="tree-container">
+    <canvas id="tree3d" style="width:100%; height:480px; display:block; border-radius:12px; touch-action:none; cursor:crosshair;"></canvas>
   </div>
-    <div id="tree3d-wrap" style="position:relative; max-width:380px; margin:0 auto; touch-action:none;">
-    <canvas id="tree3d" style="width:100%; height:420px; display:block; border-radius:12px;"></canvas>
-    <div style="position:absolute; bottom:8px; left:0; right:0; color:#94a3b8; font-size:12px;">
-      Тяни мышкой или пальцем ←→, чтобы вращать
-    </div>
-  </div>
+
 
 
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
@@ -150,32 +139,12 @@
       return div.innerHTML;
     }
 
-    window.renderToy = function(data) {
+       window.renderToy = function(data) {
       count++;
       document.getElementById('toy-count').textContent = count;
-      const el = document.createElement('div');
-      el.className = 'placed-toy';
-      el.style.left = data.x + '%';
-      el.style.top = data.y + '%';
-
-      if (data.type === 'img') {
-        const img = document.createElement('img');
-        img.src = data.val;
-        el.appendChild(img);
-      } else {
-        el.textContent = data.val || data.toy;
-      }
-
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const tooltip = document.getElementById('tooltip');
-        tooltip.innerHTML = `<span style="color:#fbbf24; font-weight:bold;">${escapeHtml(data.author)}:</span> ${escapeHtml(data.wish)}`;
-        tooltip.style.display = 'block';
-        clearTimeout(window.tooltipTimer);
-        window.tooltipTimer = setTimeout(() => tooltip.style.display = 'none', 4000);
-      });
-      document.getElementById('tree-container').appendChild(el);
+      // Полную версию со спрайтами определит 3D-скрипт в конце файла
     };
+
 
     function loadScript(src) {
       return new Promise((resolve, reject) => {
@@ -210,6 +179,8 @@
 
         firebase.initializeApp(firebaseConfig);
         const toysRef = firebase.database().ref('toys');
+                window.toysRef = toysRef; // 3D-скрипт пишет игрушки через неё
+
                 // Счётчик сбросов: у кого старый номер — тому снова можно вешать
         const resetRef = firebase.database().ref('resetVersion');
         resetRef.on('value', (snap) => {
@@ -232,53 +203,11 @@
           console.error('Ошибка чтения базы:', err);
         });
 
-        const badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
+               window.badWords = ["хуй", "пизд", "бля", "еба", "сук", "муд", "гандон", "шлюх"];
+
         const treeContainer = document.getElementById('tree-container');
 
-        treeContainer.addEventListener('click', (e) => {
-          if (localStorage.getItem('college_tree_decorated') === 'true') return;
-          if (document.getElementById('control-panel').classList.contains('hidden')) {
-            return alert("Сначала отгадай загадку сверху!");
-          }
-                    // Проверяем, что клик попал именно на ёлку, а не на фон
-          const testRect = treeContainer.getBoundingClientRect();
-          const sx = ((e.clientX - testRect.left) / testRect.width) * 400;
-          const sy = ((e.clientY - testRect.top) / testRect.height) * 500;
-
-          // Классическая проверка: лежит ли точка внутри треугольника
-          const inTriangle = (px, py, ax, ay, bx, by, cx, cy) => {
-            const s1 = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
-            const s2 = (cx - bx) * (py - by) - (cy - by) * (px - bx);
-            const s3 = (ax - cx) * (py - cy) - (ay - cy) * (px - cx);
-            return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
-          };
-
-          // Три яруса ёлки — те же координаты, что в SVG (viewBox 400x500)
-          const onTree =
-            inTriangle(sx, sy, 200, 220, 40, 430, 360, 430) ||
-            inTriangle(sx, sy, 200, 130, 70, 310, 330, 310) ||
-            inTriangle(sx, sy, 200, 45, 100, 190, 300, 190);
-
-          if (!onTree) {
-            alert("🎄 Вешать игрушки можно только на ёлку!");
-            return;
-          }
-
-          const author = document.getElementById('author-input').value.trim() || "Студент";
-          const wish = document.getElementById('wish-input').value.trim() || "С Новым годом!";
-          const lowerText = (author + " " + wish).toLowerCase();
-          if (badWords.some(word => lowerText.includes(word))) {
-            return alert("Пожалуйста, без нецензурных слов 🙂");
-          }
-          const rect = treeContainer.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / rect.width) * 100;
-          const y = ((e.clientY - rect.top) / rect.height) * 100;
-
-          toysRef.push({ type: selectedType, val: selectedVal, x, y, author, wish })
-            .catch(err => console.error('Ошибка записи:', err));
-          localStorage.setItem('college_tree_decorated', 'true');
-          document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
-        });
+       
                 // Секретный сброс ёлки: 5 быстрых кликов по невидимой зоне в углу
         const adminZone = document.getElementById('admin-reset');
         let clicks = 0, resetTimer = null;
@@ -318,11 +247,11 @@
    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-    (function () {
-    if (!window.THREE || !THREE.GLTFLoader) return; // библиотека не загрузилась — выходим тихо
+   
+  (function () {
+    if (!window.THREE || !THREE.GLTFLoader) return;
     try {
     const canvas = document.getElementById('tree3d');
-
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
     camera.position.set(0, 1.2, 5);
@@ -338,48 +267,158 @@
 
     const treeGroup = new THREE.Group();
     scene.add(treeGroup);
+    const spriteGroup = new THREE.Group();
+    treeGroup.add(spriteGroup); // игрушки вращаются вместе с ёлкой
 
-    let loaded = false;
+    let model = null;
     const loader = new THREE.GLTFLoader();
     loader.load('tree.glb', (gltf) => {
-      const model = gltf.scene;
-
-      // Центрируем и масштабируем модель под высоту 3 единицы
+      model = gltf.scene;
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       model.position.sub(center);
-      const scale = 3 / Math.max(size.x, size.y, size.z);
-      model.scale.setScalar(scale);
+      model.scale.setScalar(3 / Math.max(size.x, size.y, size.z));
       model.position.y = 1.5;
-
       treeGroup.add(model);
-      loaded = true;
     }, undefined, (err) => {
       console.error('Не удалось загрузить модель:', err);
-      canvas.parentElement.innerHTML = '<p style="color:#f87171;">Модель не загрузилась — проверь, что файл tree.glb лежит рядом с index.html</p>';
+      canvas.parentElement.innerHTML = '<p style="color:#f87171;">Модель не загрузилась — проверь файл tree.glb</p>';
     });
 
-    // Вращение мышью и пальцем, только влево-вправо (по оси Y)
-    let isDown = false, lastX = 0, targetRot = 0;
-    canvas.addEventListener('pointerdown', (e) => { isDown = true; lastX = e.clientX; });
-    window.addEventListener('pointerup', () => { isDown = false; });
-    window.addEventListener('pointermove', (e) => {
-      if (!isDown || !loaded) return;
-      targetRot += (e.clientX - lastX) * 0.01;
-      lastX = e.clientX;
+    const texCache = {};
+    function makeEmojiTexture(val) {
+      if (texCache[val]) return texCache[val];
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.font = '96px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(val, 64, 68);
+      const tex = new THREE.CanvasTexture(c);
+      texCache[val] = tex;
+      return tex;
+    }
+
+    window.renderToy = function(data) {
+      count++;
+      document.getElementById('toy-count').textContent = count;
+      if (!data.pos) return; // старые 2D-игрушки не отображаем
+      const material = new THREE.SpriteMaterial({
+        map: data.type === 'img'
+          ? new THREE.TextureLoader().load(data.val)
+          : makeEmojiTexture(data.val),
+        transparent: true
+      });
+      const sprite = new THREE.Sprite(material);
+      sprite.position.set(data.pos.x, data.pos.y, data.pos.z);
+      sprite.scale.set(0.3, 0.3, 1);
+      sprite.userData.data = data;
+      spriteGroup.add(sprite);
+    };
+
+    let isDown = false, lastX = 0, downX = 0, downY = 0, moved = false, targetRot = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      isDown = true; lastX = e.clientX; downX = e.clientX; downY = e.clientY; moved = false;
     });
+    window.addEventListener('pointerup', (e) => {
+      if (isDown && !moved) handleClick(e);
+      isDown = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+      if (Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) > 6) moved = true;
+      if (moved) {
+        targetRot += (e.clientX - lastX) * 0.01;
+        lastX = e.clientX;
+      }
+    });
+
+    function getRay(e) {
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      return new THREE.Raycaster().setFromCamera(mouse, camera);
+    }
+
+    function handleClick(e) {
+      if (e.target !== canvas) return;
+      const ray = getRay(e);
+
+      // 1) Клик по игрушке — показать поздравление
+      const spriteHits = ray.intersectObjects(spriteGroup.children);
+      if (spriteHits.length) {
+        const d = spriteHits[0].object.userData.data;
+        const tooltip = document.getElementById('tooltip');
+        tooltip.innerHTML = `<span style="color:#fbbf24; font-weight:bold;">${escapeHtml(d.author)}:</span> ${escapeHtml(d.wish)}`;
+        tooltip.style.display = 'block';
+        clearTimeout(window.tooltipTimer);
+        window.tooltipTimer = setTimeout(() => tooltip.style.display = 'none', 4000);
+        return;
+      }
+
+      // 2) Уже нарядил — только читаем
+      if (localStorage.getItem('college_tree_decorated') === 'true') return;
+
+      // 3) Не отгадал загадку
+      if (document.getElementById('control-panel').classList.contains('hidden')) {
+        return alert('Сначала отгадай загадку сверху!');
+      }
+
+      // 4) Мимо ёлки
+      if (!model) return;
+      const hits = ray.intersectObject(model, true);
+      if (!hits.length) {
+        return alert('🎄 Вешать игрушки можно только на ёлку!');
+      }
+
+      // 5) Запись в базу
+      const author = document.getElementById('author-input').value.trim() || 'Студент';
+      const wish = document.getElementById('wish-input').value.trim() || 'С Новым годом!';
+      const lowerText = (author + ' ' + wish).toLowerCase();
+      if (window.badWords && window.badWords.some(word => lowerText.includes(word))) {
+        return alert('Пожалуйста, без нецензурных слов 🙂');
+      }
+
+      const hit = hits[0];
+      const dir = new THREE.Vector3().subVectors(camera.position, hit.point).normalize();
+      const pos = hit.point.clone().addScaledVector(dir, 0.15);
+      const local = treeGroup.worldToLocal(pos.clone());
+
+      if (!window.toysRef) return alert('База ещё загружается, секунду...');
+      window.toysRef.push({
+        type: selectedType, val: selectedVal,
+        pos: { x: local.x, y: local.y, z: local.z },
+        author, wish
+      }).catch(err => console.error('Ошибка записи:', err));
+      localStorage.setItem('college_tree_decorated', 'true');
+      document.getElementById('control-panel').innerHTML = "<p style='margin:0; color:#4ade80;'>🎉 Игрушка повешена! Нажимай на любые шары, чтобы читать пожелания.</p>";
+    }
 
     (function animate() {
       requestAnimationFrame(animate);
       treeGroup.rotation.y += (targetRot - treeGroup.rotation.y) * 0.1;
       renderer.render(scene, camera);
     })();
-     } catch (err) {
+    } catch (err) {
       console.error('Ошибка 3D-сцены:', err);
     }
   })();
 </script>
+
+
+    <script>
+  (function () {
+    ...твой новый скрипт со спрайтами и кликами...
+  })();
+</script>
+
+</body>
+</html>
+
 
 
 </body>
