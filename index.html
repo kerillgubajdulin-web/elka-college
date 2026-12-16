@@ -40,6 +40,16 @@
 
 
     h2, .card, #tree-container, .counter, #tooltip { position: relative; z-index: 2; }
+        /* Бегущая строка пожеланий */
+    #wish-ticker { overflow: hidden; white-space: nowrap; max-width: 380px; margin: 10px auto 0; background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 8px 0; position: relative; z-index: 2; }
+    #wish-ticker-track { display: inline-block; padding-left: 100%; animation: ticker-move 40s linear infinite; }
+    @keyframes ticker-move {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .wish-item { color: #e2e8f0; font-size: 14px; margin-right: 40px; }
+    .wish-item b { color: #fbbf24; }
+
         /* Мобильная версия */
     @media (max-width: 768px) {
            body { padding: 10px; background: #0f172a; }
@@ -93,6 +103,8 @@
 
 
   <div class="counter">Уже повешено игрушек: <span id="toy-count">0</span></div>
+    <div id="wish-ticker"><div id="wish-ticker-track"></div></div>
+
     <div id="admin-reset" style="position:fixed; top:8px; right:8px; width:26px; height:26px; z-index:99; cursor:default;" title=""></div>
   <div id="tooltip"></div>
 
@@ -218,7 +230,7 @@
           if (clicks >= 5) {
             clicks = 0;
             const pass = prompt('Код администратора:');
-            if (pass === '2026') {           // ← поменяй пароль на свой!
+            if (pass === '2905') {           // ← поменяй пароль на свой!
               if (confirm('Удалить ВСЕ игрушки с ёлки?')) {
                               toysRef.remove()
                   .then(() => resetRef.transaction(v => (v || 0) + 1)) // +1 к номеру поколения
@@ -301,10 +313,25 @@
       return tex;
     }
 
+       const wishList = []; // все пожелания для бегущей строки
+    function updateTicker() {
+      const track = document.getElementById('wish-ticker-track');
+      if (!track) return;
+      const text = wishList.map(w =>
+        `<span class="wish-item"><b>${escapeHtml(w.author)}</b>: ${escapeHtml(w.wish)}</span>`
+      ).join('');
+      track.innerHTML = text + text; // дублируем для бесшовного цикла
+    }
+
     window.renderToy = function(data) {
       count++;
       document.getElementById('toy-count').textContent = count;
+      if (data.author || data.wish) {
+        wishList.push({ author: data.author || 'Гость', wish: data.wish || 'С Новым годом!' });
+        updateTicker();
+      }
       if (!data.pos) return; // старые 2D-игрушки не отображаем
+
       const material = new THREE.SpriteMaterial({
         map: data.type === 'img'
           ? new THREE.TextureLoader().load(data.val)
@@ -417,6 +444,3 @@
 </html>
 
 
-
-</body>
-</html>
