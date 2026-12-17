@@ -147,15 +147,14 @@
     ];
     window.ToyConfig = TOY_FILES; // 3D-скрипт читает этот список
 
-    const TOY_ICONS = ['🍬','🎈','🔔','🦌','⛄','🎅','🧦','❄️','🕯️','🍭','🌟','🎀','🛷','🧸','🍊','🍎','🥕','☂️','🎺','🪀','🐸','🦉','🐻','🦊','🍄','🌰','🎁','🪅','🚂','🪁'];
-
+    
     const grid = document.getElementById('toys-grid');
     TOY_FILES.forEach((src, i) => {
       const btn = document.createElement('span');
       btn.className = 'toy-btn' + (i === 0 ? ' active' : '');
       btn.dataset.type = 'model';
       btn.dataset.val = String(i);
-      btn.textContent = TOY_ICONS[i] || (i + 1);
+            btn.textContent = i + 1;
       btn.title = 'Игрушка ' + (i + 1);
       grid.appendChild(btn);
     });
@@ -317,6 +316,8 @@
     treeGroup.add(spriteGroup); // игрушки вращаются вместе с ёлкой
           // Загрузка 30 игрушек-моделей
     const toyLoader = new THREE.GLTFLoader();
+          const thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    thumbRenderer.setSize(64, 64);
     const toyModels = {};
     let pendingToys = []; // игрушки из базы, пришедшие раньше модели
 
@@ -331,6 +332,27 @@
         holder.add(inner);
         holder.userData.normScale = 0.35 / Math.max(size.x, size.y, size.z);
         toyModels[String(i)] = holder;
+                // Миниатюра модели для кнопки выбора
+        const tScene = new THREE.Scene();
+        const tCam = new THREE.PerspectiveCamera(40, 1, 0.01, 100);
+        tScene.add(new THREE.AmbientLight(0xffffff, 1.2));
+        const tLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        tLight.position.set(1, 2, 2);
+        tScene.add(tLight);
+        const tClone = inner.clone(true);
+        tScene.add(tClone);
+        const tDist = Math.max(size.x, size.y, size.z) / (2 * Math.tan(20 * Math.PI / 180)) * 1.3;
+        tCam.position.set(0, 0, tDist);
+        tCam.lookAt(0, 0, 0);
+        thumbRenderer.render(tScene, tCam);
+        const btn = document.querySelector('.toy-btn[data-val="' + i + '"]');
+        if (btn) {
+          btn.textContent = '';
+          const img = document.createElement('img');
+          img.src = thumbRenderer.domElement.toDataURL();
+          btn.appendChild(img);
+        }
+
         const flush = pendingToys; pendingToys = [];
         flush.forEach(addModelToy);
       }, undefined, (err) => console.error('Не загрузилась игрушка ' + i, err));
