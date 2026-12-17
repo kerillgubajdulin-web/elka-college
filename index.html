@@ -11,7 +11,7 @@
     .card { background: rgba(30, 41, 59, 0.95); padding: 16px; border-radius: 16px; max-width: 400px; margin: 0 auto 15px; border: 1px solid #334155; }
     .step-title { font-size: 15px; color: #fbbf24; font-weight: bold; margin: 0 0 10px; }
     .riddle-text { font-size: 16px; line-height: 1.4; margin-bottom: 12px; color: #e2e8f0; }
-        .toys { display: flex; justify-content: center; gap: 8px; font-size: 28px; margin-bottom: 12px; flex-wrap: wrap; max-height: 96px; overflow-y: auto; }
+    .toys { display: flex; justify-content: center; gap: 8px; font-size: 28px; margin-bottom: 12px; flex-wrap: wrap; }
     .toy-btn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid transparent; background: #334155; cursor: pointer; user-select: none; }
     .toy-btn img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
     .toy-btn.active { border-color: #fbbf24; background: #475569; }
@@ -86,7 +86,13 @@
 
   <div class="card hidden" id="control-panel">
     <p class="step-title">🎉 Верно! Выбери игрушку:</p>
-        <div class="toys" id="toys-grid"></div>
+    <div class="toys">
+      <span class="toy-btn active" data-type="emoji" data-val="🔴">🔴</span>
+      <span class="toy-btn" data-type="emoji" data-val="🟡">🟡</span>
+      <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
+      <span class="toy-btn" data-type="emoji" data-val="⭐">⭐</span>
+      <span class="toy-btn" data-type="emoji" data-val="🎁">🎁</span>
+    </div>
     <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
     <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
     <p style="font-size: 13px; color: #38bdf8; margin: 8px 0 0;">👇 Нажми на любую ветку ёлки, чтобы повесить!</p>
@@ -114,7 +120,7 @@
       { question: "Какой праздник студенты любят больше всего?", answer: "новый год" }
     ];
 
-        let selectedType = "model", selectedVal = "0", count = 0;
+    let selectedType = "emoji", selectedVal = "🔴", count = 0;
     const currentRiddle = riddles[Math.floor(Math.random() * riddles.length)];
     document.getElementById('riddle-question').textContent = currentRiddle.question;
 
@@ -137,29 +143,6 @@
       }
     });
 
-       const TOY_FILES = [
-      'toy01.glb','toy02.glb','toy03.glb','toy04.glb','toy05.glb',
-      'toy06.glb','toy07.glb','toy08.glb','toy09.glb','toy10.glb',
-      'toy11.glb','toy12.glb','toy13.glb','toy14.glb','toy15.glb',
-      'toy16.glb','toy17.glb','toy18.glb','toy19.glb','toy20.glb',
-      'toy21.glb','toy22.glb','toy23.glb','toy24.glb','toy25.glb',
-      'toy26.glb','toy27.glb','toy28.glb','toy29.glb','toy30.glb'
-    ];
-    window.ToyConfig = TOY_FILES; // 3D-скрипт читает этот список
-
-    const TOY_ICONS = ['🍬','🎈','🔔','🦌','⛄','🎅','🧦','❄️','🕯️','🍭','🌟','🎀','🛷','🧸','🍊','🍎','🥕','☂️','🎺','🪀','🐸','🦉','🐻','🦊','🍄','🌰','🎁','🪅','🚂','🪁'];
-
-    const grid = document.getElementById('toys-grid');
-    TOY_FILES.forEach((src, i) => {
-      const btn = document.createElement('span');
-      btn.className = 'toy-btn' + (i === 0 ? ' active' : '');
-      btn.dataset.type = 'model';
-      btn.dataset.val = String(i);
-      btn.textContent = TOY_ICONS[i] || (i + 1);
-      btn.title = 'Игрушка ' + (i + 1);
-      grid.appendChild(btn);
-    });
-
     document.querySelectorAll('.toy-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelector('.toy-btn.active').classList.remove('active');
@@ -168,7 +151,6 @@
         selectedVal = btn.dataset.val;
       });
     });
-
 
     function escapeHtml(text) {
       const div = document.createElement('div');
@@ -315,36 +297,6 @@
     scene.add(treeGroup);
     const spriteGroup = new THREE.Group();
     treeGroup.add(spriteGroup); // игрушки вращаются вместе с ёлкой
-          // Загрузка 30 игрушек-моделей
-    const toyLoader = new THREE.GLTFLoader();
-    const toyModels = {};
-    let pendingToys = []; // игрушки из базы, пришедшие раньше модели
-
-    (window.ToyConfig || []).forEach((src, i) => {
-      toyLoader.load(src, (gltf) => {
-        const inner = gltf.scene;
-        const box = new THREE.Box3().setFromObject(inner);
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        inner.position.sub(center);
-        const holder = new THREE.Group();
-        holder.add(inner);
-        holder.userData.normScale = 0.35 / Math.max(size.x, size.y, size.z);
-        toyModels[String(i)] = holder;
-        const flush = pendingToys; pendingToys = [];
-        flush.forEach(addModelToy);
-      }, undefined, (err) => console.error('Не загрузилась игрушка ' + i, err));
-    });
-
-    function addModelToy(data) {
-      const proto = toyModels[String(data.val)];
-      if (!proto) { pendingToys.push(data); return; }
-      const holder = proto.clone(true);
-      holder.scale.setScalar(proto.userData.normScale);
-      holder.position.set(data.pos.x, data.pos.y, data.pos.z);
-      holder.traverse((o) => { o.userData.data = data; }); // для клика-поздравления
-      spriteGroup.add(holder);
-    }
 
     let model = null;
     const loader = new THREE.GLTFLoader();
@@ -395,11 +347,6 @@
         updateTicker();
       }
       if (!data.pos) return; // старые 2D-игрушки не отображаем
-            if (data.type === 'model') {
-        addModelToy(data);
-        return;
-      }
-
 
       const material = new THREE.SpriteMaterial({
         map: data.type === 'img'
@@ -449,10 +396,7 @@
       // 1) Клик по игрушке — показать поздравление
       const spriteHits = ray.intersectObjects(spriteGroup.children);
       if (spriteHits.length) {
-               let obj = spriteHits[0].object;
-        while (obj && !obj.userData.data) obj = obj.parent;
-        const d = obj ? obj.userData.data : null;
-        if (!d) return;
+        const d = spriteHits[0].object.userData.data;
         const tooltip = document.getElementById('tooltip');
         tooltip.innerHTML = `<span style="color:#fbbf24; font-weight:bold;">${escapeHtml(d.author)}:</span> ${escapeHtml(d.wish)}`;
         tooltip.style.display = 'block';
@@ -605,4 +549,3 @@
     
 </body>
 </html>
-
