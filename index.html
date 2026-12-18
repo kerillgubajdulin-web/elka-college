@@ -11,7 +11,7 @@
     .card { background: rgba(30, 41, 59, 0.95); padding: 16px; border-radius: 16px; max-width: 400px; margin: 0 auto 15px; border: 1px solid #334155; }
     .step-title { font-size: 15px; color: #fbbf24; font-weight: bold; margin: 0 0 10px; }
     .riddle-text { font-size: 16px; line-height: 1.4; margin-bottom: 12px; color: #e2e8f0; }
-    .toys { display: flex; justify-content: center; gap: 8px; font-size: 28px; margin-bottom: 12px; flex-wrap: wrap; }
+        .toys { display: flex; justify-content: center; gap: 8px; font-size: 28px; margin-bottom: 12px; flex-wrap: wrap; max-height: 96px; overflow-y: auto; }
     .toy-btn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid transparent; background: #334155; cursor: pointer; user-select: none; }
     .toy-btn img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
     .toy-btn.active { border-color: #fbbf24; background: #475569; }
@@ -86,13 +86,24 @@
 
   <div class="card hidden" id="control-panel">
     <p class="step-title">🎉 Верно! Выбери игрушку:</p>
-    <div class="toys">
+       <div class="toys">
       <span class="toy-btn active" data-type="emoji" data-val="🔴">🔴</span>
       <span class="toy-btn" data-type="emoji" data-val="🟡">🟡</span>
       <span class="toy-btn" data-type="emoji" data-val="🔵">🔵</span>
       <span class="toy-btn" data-type="emoji" data-val="⭐">⭐</span>
       <span class="toy-btn" data-type="emoji" data-val="🎁">🎁</span>
+      <span class="toy-btn" data-type="emoji" data-val="🔔">🔔</span>
+      <span class="toy-btn" data-type="emoji" data-val="❄️">❄️</span>
+      <span class="toy-btn" data-type="emoji" data-val="🎅">🎅</span>
+      <span class="toy-btn" data-type="emoji" data-val="⛄">⛄</span>
+      <span class="toy-btn" data-type="emoji" data-val="🦌">🦌</span>
+      <span class="toy-btn" data-type="emoji" data-val="🧦">🧦</span>
+      <span class="toy-btn" data-type="emoji" data-val="🍬">🍬</span>
+      <span class="toy-btn" data-type="emoji" data-val="🕯️">🕯️</span>
+      <span class="toy-btn" data-type="emoji" data-val="🧸">🧸</span>
+      <span class="toy-btn" data-type="emoji" data-val="🪅">🪅</span>
     </div>
+
     <input type="text" id="author-input" placeholder="Твоё имя или группа (например, ИС-21)" maxlength="25">
     <input type="text" id="wish-input" placeholder="Короткое поздравление..." maxlength="60">
     <p style="font-size: 13px; color: #38bdf8; margin: 8px 0 0;">👇 Нажми на любую ветку ёлки, чтобы повесить!</p>
